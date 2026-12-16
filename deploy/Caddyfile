@@ -1,0 +1,16 @@
+{$DOMAIN:localhost} {
+    encode gzip zstd
+
+    # WebSocket signaling & API
+    handle /ws* {
+        reverse_proxy server:8080
+    }
+    handle /api/* {
+        reverse_proxy server:8080
+    }
+
+    # Static Web PWA served by signaling server
+    handle {
+        reverse_proxy server:8080
+    }
+}

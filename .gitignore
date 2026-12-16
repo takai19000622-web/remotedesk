@@ -1,0 +1,17 @@
+# Compiled binaries & build outputs
+/dist/
+/web/dist/
+*.exe
+
+# Dependencies
+/web/node_modules/
+
+# Local environment & secrets
+.env
+deploy/.env
+config.json
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.log

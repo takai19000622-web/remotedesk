@@ -1,0 +1,46 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:?Set DOMAIN in .env (e.g. remote.example.com)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - server
+
+  server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    environment:
+      - ADDR=:8080
+      - STATIC_DIR=/app/web/dist
+      - STUN_URLS=stun:${DOMAIN}:3478,stun:stun.l.google.com:19302
+      - TURN_URLS=turn:${DOMAIN}:3478?transport=udp,turn:${DOMAIN}:3478?transport=tcp
+      - TURN_SECRET=${TURN_SECRET:?Set a strong random TURN_SECRET in .env}
+      - TURN_TTL_SECONDS=7200
+      - ALLOWED_ORIGINS=https://${DOMAIN}
+
+  coturn:
+    image: coturn/coturn:4.6-alpine
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+      - --realm=${DOMAIN}
+      - --static-auth-secret=${TURN_SECRET}
+      - --external-ip=${PUBLIC_IP:?Set VPS PUBLIC_IP in .env}
+
+volumes:
+  caddy_data:
+  caddy_config:
