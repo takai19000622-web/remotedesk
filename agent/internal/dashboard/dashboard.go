@@ -172,9 +172,13 @@ var dashboardTmpl = template.Must(template.New("dash").Parse(`<!doctype html>
     </div>
     {{if .QRDataURI}}<img class="qr" src="{{.QRDataURI}}" alt="掃描連線 QR Code" />{{end}}
   </div>
+  <div style="margin-top:14px;background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:12px 14px;">
+    <div class="label">遠端連線網址（手機掃 QR Code，或在另一台電腦瀏覽器打開）</div>
+    <div id="connect-url" style="margin-top:6px;font-family:ui-monospace,monospace;font-size:13px;color:#38bdf8;word-break:break-all;user-select:all;">{{.ConnectURL}}</div>
+  </div>
   <div class="actions">
     <button class="btn-primary" onclick="regen()">重新產生密碼</button>
-    <button class="btn-ghost" onclick="copyLink()">複製連線網址</button>
+    <button class="btn-ghost" id="copy-btn" onclick="copyLink()">複製連線網址</button>
     <button class="btn-danger" onclick="killAll()">中斷全部遠端連線</button>
   </div>
   <div class="sessions">
@@ -196,7 +200,12 @@ async function regen(){
   document.getElementById('password').textContent = d.password;
 }
 function copyLink(){
-  navigator.clipboard?.writeText({{.ConnectURL}});
+  const url = document.getElementById('connect-url').textContent;
+  navigator.clipboard?.writeText(url).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '已複製網址！';
+    setTimeout(() => { btn.textContent = '複製連線網址'; }, 1800);
+  });
 }
 async function killAll(){
   await fetch('/api/disconnect-all', {method:'POST'});
